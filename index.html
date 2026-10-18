@@ -1062,7 +1062,9 @@ let lastMiss='',hits=0,streak=0,elims=0,lives=2,over=false,runT=0,overT=0;
    jugador (bien o mal), con el tiempo de reacción (desde que se ve el
    muro hasta que se mete en el carril correcto por primera vez). */
 let intentos=[];
-function logIntento(w,ok){intentos.push({palabra:w.item.w,ok,rt:w.tDecided!=null?Math.round(w.tDecided-w.tSpawn):null});}
+function logIntento(w,ok){const rt=w.tDecided!=null?Math.round(w.tDecided-w.tSpawn):null;intentos.push({palabra:w.item.w,ok,rt});
+ /* detalle ítem a ítem (José, 17/10/2026): dentro de Fönia, evento-sesion.js lo añade al envío como «Fönia · detalle» */
+ try{(window.__foniaItems=window.__foniaItems||[]).push({w:w.item.w,r:ok?'pasó':'cayó',ok:ok?1:0,ms:rt==null?'':rt,son:FONEMA,ola:wave})}catch(e){}}
 
 /* ======================================================================
    ENVÍO AL GABINETE (mismo sistema que el resto de materiales de Fönia).
@@ -1182,7 +1184,7 @@ function loseLife(){
  if(lives<=0){over=true;overT=T;hero.power=null;updPowerHud();showBanner(false);}
 }
 function restart(){
- over=false;lives=MAXLIVES;hits=0;streak=0;runT=0;wave=0;lastMiss='';elims=0;intentos=[];drawLives();updScore();$('ban').hidden=true;
+ over=false;lives=MAXLIVES;hits=0;streak=0;runT=0;wave=0;lastMiss='';elims=0;intentos=[];window.__foniaItems=[];drawLives();updScore();$('ban').hidden=true;
  clearBoxes();for(const c of chars){c.lives=MAXLIVES;c.power=null;c.shield=0;c.turbo=0;}rollSkill();updPowerHud();
  for(const w of walls){scene.remove(w.g);removeOwner(w);}walls.length=0;
  clearSpikes();clearLasers();
